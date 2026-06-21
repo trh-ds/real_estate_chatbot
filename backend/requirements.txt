@@ -4,6 +4,7 @@ sqlalchemy[asyncio]>=2.0.31
 asyncpg>=0.30.0
 pgvector>=0.3.2
 pydantic-settings>=2.3.0
+email-validator>=2.2.0
 python-multipart>=0.0.9
 PyMuPDF>=1.25.0
 sentence-transformers>=3.0.0
