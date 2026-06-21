@@ -77,7 +77,7 @@ def upgrade() -> None:
         sa.Column("id", sa.UUID(), nullable=False),
         sa.Column("client_id", sa.UUID(), nullable=False),
         sa.Column("type", sa.String(length=50), nullable=False),
-        sa.Column("metadata", sa.dialects.postgresql.JSONB(), nullable=True),
+        sa.Column("meta", sa.dialects.postgresql.JSONB(), nullable=True),
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
         sa.ForeignKeyConstraint(["client_id"], ["clients.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),

@@ -21,7 +21,7 @@ class Event(Base):
         index=True,
     )
     type: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
-    metadata: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    meta: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=datetime.utcnow,
