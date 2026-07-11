@@ -39,7 +39,6 @@ export default function LeadsTable({
   const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
 
-  // Initial fetch + realtime subscription via the RLS-bound browser client.
   useEffect(() => {
     let cancelled = false;
     const sb = browserSupabase();
@@ -61,9 +60,6 @@ export default function LeadsTable({
     }
     void load();
 
-    // ponytail: realtime inserts/updates on leads — brokers only get their
-    // own agency via RLS; admins see everything. Toasts the demo experience.
-    // supabase-js delivers the raw Postgres row (snake_case) so we remap.
     const mapRow = (r: Record<string, unknown>): IncomingLead => ({
       id: r.id as string,
       agencySlug: r.agency_slug as string,
@@ -85,6 +81,7 @@ export default function LeadsTable({
       createdAt: r.created_at as string,
       updatedAt: r.updated_at as string,
     });
+
     const channel = sb
       .channel("leads-realtime")
       .on(
@@ -148,54 +145,63 @@ export default function LeadsTable({
     setModalOpen(true);
   }
 
+  const rowBorderColor = (urgency: string) => {
+    if (urgency === "hot") return "border-l-4 border-l-red-500";
+    if (urgency === "warm") return "border-l-4 border-l-amber-500";
+    return "border-l-4 border-l-transparent";
+  };
+
   const chip = (key: Filter, label: string, count: number) => (
     <button
       type="button"
       onClick={() => setFilter(key)}
-      className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+      className={`rounded-full border px-4 py-1.5 text-caption-apple font-medium transition ${
         filter === key
-          ? "border-foreground bg-foreground text-background"
-          : "border-border bg-white text-muted-foreground hover:border-foreground/40"
+          ? "border-[#0066cc] bg-[#0066cc] text-white"
+          : "border-[#e0e0e0] bg-white text-[#6e6e73] hover:border-[#0066cc]/40"
       }`}
     >
-      {label} <span className="ml-1 opacity-60">({count})</span>
+      {label} <span className="ml-1 opacity-70">({count})</span>
     </button>
   );
 
   return (
-    <section>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        {chip("all", "Active", counts.all - counts.bin)}
-        {chip("qualified", "Qualified", counts.qualified)}
-        {chip("new", "New", counts.newCount)}
-        {chip("bin", "Bin", counts.bin)}
+    <section className="rounded-[18px] border border-[#e0e0e0] bg-white p-5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h3 className="text-body-strong text-[#1d1d1f]">Lead inbox</h3>
+        <div className="flex flex-wrap items-center gap-2">
+          {chip("all", "Active", counts.all - counts.bin)}
+          {chip("qualified", "Qualified", counts.qualified)}
+          {chip("new", "New", counts.newCount)}
+          {chip("bin", "Bin", counts.bin)}
+        </div>
       </div>
-      <div className="overflow-x-auto rounded-xl border border-border bg-white shadow-sm">
+      <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-muted/40 text-left text-xs uppercase tracking-wide text-muted-foreground">
+          <thead className="border-b border-[#e0e0e0] text-left text-caption-apple uppercase tracking-wide text-[#6e6e73]">
             <tr>
-              <th className="px-3 py-2">Name</th>
-              <th className="px-3 py-2">Agency</th>
-              <th className="px-3 py-2">Area</th>
-              <th className="px-3 py-2">Buy/Rent</th>
-              <th className="px-3 py-2">Budget</th>
-              <th className="px-3 py-2">Urgency</th>
-              <th className="px-3 py-2">Status</th>
-              <th className="px-3 py-2">Captured</th>
-              <th className="px-3 py-2"></th>
+              <th className="py-3 pr-3 font-medium">Name</th>
+              <th className="py-3 pr-3 font-medium">Agency</th>
+              <th className="py-3 pr-3 font-medium">Area</th>
+              <th className="py-3 pr-3 font-medium">Buy/Rent</th>
+              <th className="py-3 pr-3 font-medium">Budget</th>
+              <th className="py-3 pr-3 font-medium">Urgency</th>
+              <th className="py-3 pr-3 font-medium">Status</th>
+              <th className="py-3 pr-3 font-medium">Captured</th>
+              <th className="py-3 pl-3 font-medium"></th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border">
+          <tbody>
             {loading && (
               <tr>
-                <td colSpan={9} className="px-3 py-8 text-center text-muted-foreground">
+                <td colSpan={9} className="py-10 text-center text-body-apple text-[#6e6e73]">
                   Loading…
                 </td>
               </tr>
             )}
             {!loading && visible.length === 0 && (
               <tr>
-                <td colSpan={9} className="px-3 py-8 text-center text-muted-foreground">
+                <td colSpan={9} className="py-10 text-center text-body-apple text-[#6e6e73]">
                   No leads in this view yet.
                 </td>
               </tr>
@@ -206,34 +212,34 @@ export default function LeadsTable({
                 <tr
                   key={l.id}
                   onClick={() => openLead(l.id)}
-                  className={`cursor-pointer hover:bg-muted/40 ${
-                    isBin ? "opacity-60" : ""
-                  }`}
+                  className={`cursor-pointer border-b border-[#f0f0f0] transition hover:bg-[#f5f5f7]/60 ${rowBorderColor(
+                    l.urgency,
+                  )} ${isBin ? "opacity-60" : ""}`}
                 >
-                  <td className="px-3 py-2">
-                    <div className="font-medium">
+                  <td className="py-3 pr-3">
+                    <div className="font-semibold text-[#1d1d1f]">
                       {l.name ?? "Unnamed"}{" "}
-                      {l.phone && <Phone className="ml-1 inline size-3 text-muted-foreground" />}
+                      {l.phone && <Phone className="ml-1 inline size-3 text-[#6e6e73]" />}
                     </div>
                   </td>
-                  <td className="px-3 py-2 text-muted-foreground">{l.agencySlug}</td>
-                  <td className="px-3 py-2">{l.area ?? "—"}</td>
-                  <td className="px-3 py-2">{l.buyOrRent ?? "—"}</td>
-                  <td className="px-3 py-2">{budgetRange(l.budgetMin, l.budgetMax)}</td>
-                  <td className="px-3 py-2">
+                  <td className="py-3 pr-3 text-body-apple text-[#6e6e73]">{l.agencySlug}</td>
+                  <td className="py-3 pr-3 text-[#1d1d1f]">{l.area ?? "—"}</td>
+                  <td className="py-3 pr-3 text-[#1d1d1f]">{l.buyOrRent ?? "—"}</td>
+                  <td className="py-3 pr-3 text-[#1d1d1f]">{budgetRange(l.budgetMin, l.budgetMax)}</td>
+                  <td className="py-3 pr-3">
                     <HotLeadBadge urgency={l.urgency} />
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="py-3 pr-3">
                     <StatusChip status={l.status} reason={l.disqualifyReason} />
                   </td>
-                  <td className="px-3 py-2 text-muted-foreground">
+                  <td className="py-3 pr-3 text-body-apple text-[#6e6e73]">
                     <span className="whitespace-nowrap">
                       {new Date(l.createdAt).toLocaleDateString()}{" "}
                       <Clock className="ml-1 inline size-3" />
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-right">
-                    <Eye className="size-4 text-muted-foreground" />
+                  <td className="py-3 pl-3 text-right">
+                    <Eye className="size-4 text-[#6e6e73]" />
                   </td>
                 </tr>
               );
@@ -259,7 +265,7 @@ function StatusChip({
 }) {
   if (status === "qualified") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">
+      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
         <CheckCircle2 className="size-3" /> Qualified
       </span>
     );
@@ -267,7 +273,7 @@ function StatusChip({
   if (status === "disqualified") {
     return (
       <span
-        className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700"
+        className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700"
         title={reason ?? "Disqualified"}
       >
         <XCircle className="size-3" /> Bin
@@ -275,7 +281,7 @@ function StatusChip({
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
+    <span className="inline-flex items-center gap-1 rounded-full bg-[#f5f5f7] px-2.5 py-1 text-xs font-semibold text-[#1d1d1f]">
       New
     </span>
   );

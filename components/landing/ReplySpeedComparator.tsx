@@ -1,57 +1,62 @@
 export default function ReplySpeedComparator() {
-  const brokerPct = 100;
-  const aiPct = (4 / (4 * 3600)) * 100;
   return (
-    <section className="mx-auto w-full max-w-xl px-5 py-8">
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-        <h2 className="text-center text-sm font-medium uppercase tracking-wide text-muted-foreground">
-          Reply speed
-        </h2>
-        <div className="mt-5 space-y-5">
-          <Bar
-            label="Typical broker reply"
+    <section
+      id="how-it-works"
+      className="bg-[#f5f5f7] px-5 py-20 text-center md:py-28"
+    >
+      <div className="mx-auto max-w-4xl">
+        <h2 className="text-display-lg text-[#1d1d1f]">Replies in seconds, not hours.</h2>
+        <p className="mt-4 text-lead text-[#6e6e73]">
+          The average Dubai broker takes ~4 hours to respond. By then, the
+          buyer has already booked viewings with whoever answered first.
+        </p>
+
+        <div className="mt-12 grid gap-8 sm:grid-cols-2">
+          <MetricCard
             value="~4 hours"
-            widthPct={brokerPct}
-            color="bg-zinc-400"
+            label="Typical broker reply"
+            sub="Lead already moved on"
           />
-          <Bar
-            label="This AI agent"
+          <MetricCard
             value="~4 seconds"
-            widthPct={Math.max(aiPct, 2)}
-            color="bg-wa-teal"
+            label="Nxtvision AI reply"
+            sub="Qualified and routed to your calendar"
+            highlight
           />
         </div>
-        <p className="mt-5 text-center text-sm text-muted-foreground">
-          Stop losing leads to whoever answers first.
-        </p>
       </div>
     </section>
   );
 }
 
-function Bar({
-  label,
+function MetricCard({
   value,
-  widthPct,
-  color,
+  label,
+  sub,
+  highlight,
 }: {
-  label: string;
   value: string;
-  widthPct: number;
-  color: string;
+  label: string;
+  sub: string;
+  highlight?: boolean;
 }) {
   return (
-    <div>
-      <div className="mb-1.5 flex items-center justify-between text-sm">
-        <span className="font-medium text-foreground">{label}</span>
-        <span className="text-muted-foreground">{value}</span>
-      </div>
-      <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
-        <div
-          className={`h-full rounded-full ${color}`}
-          style={{ width: `${widthPct}%` }}
-        />
-      </div>
+    <div
+      className={`rounded-[18px] border px-6 py-10 text-center ${
+        highlight
+          ? "border-transparent bg-white product-shadow"
+          : "border-[#e0e0e0] bg-white"
+      }`}
+    >
+      <p
+        className={`text-display-md ${
+          highlight ? "text-[#0066cc]" : "text-[#7a7a7a]"
+        }`}
+      >
+        {value}
+      </p>
+      <p className="mt-2 text-tagline text-[#1d1d1f]">{label}</p>
+      <p className="mt-1 text-body-apple text-[#6e6e73]">{sub}</p>
     </div>
   );
 }

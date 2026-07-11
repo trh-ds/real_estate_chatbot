@@ -8,7 +8,6 @@ import {
   Dialog,
   DialogContent,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import HotLeadBadge from "@/components/dashboard/HotLeadBadge";
 
 type Urgency = "cold" | "warm" | "hot";
@@ -61,7 +60,6 @@ export default function ClientDetailModal({
   useEffect(() => {
     if (!open || !leadId) return;
     let cancelled = false;
-    // ponytail: synchronous reset before fetch; one render, acceptable for a modal open.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setView({ phase: "loading", lead: null, error: null });
     (async () => {
@@ -109,19 +107,19 @@ export default function ClientDetailModal({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-lg">
-        <div>
+      <DialogContent className="max-w-lg rounded-[18px] border-[#e0e0e0] p-0">
+        <div className="p-6">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 className="text-lg font-semibold text-foreground">
+              <h2 className="text-display-md text-[#1d1d1f]">
                 {lead?.name ?? "Lead detail"}
               </h2>
               {lead?.phone && (
-                <p className="text-sm text-muted-foreground">{lead.phone}</p>
+                <p className="mt-1 text-body-apple text-[#6e6e73]">{lead.phone}</p>
               )}
             </div>
             {lead && (
-              <div className="flex flex-col items-end gap-1">
+              <div className="flex flex-col items-end gap-1.5">
                 <HotLeadBadge urgency={lead.urgency} />
                 <QualStatusBadge status={lead.status} reason={lead.disqualifyReason} />
               </div>
@@ -129,15 +127,15 @@ export default function ClientDetailModal({
           </div>
 
           {view.phase === "loading" && (
-            <p className="mt-6 text-sm text-muted-foreground">Loading…</p>
+            <p className="mt-8 text-body-apple text-[#6e6e73]">Loading…</p>
           )}
           {view.phase === "error" && view.error && (
-            <p className="mt-6 text-sm text-destructive">{view.error}</p>
+            <p className="mt-8 text-body-apple text-red-600">{view.error}</p>
           )}
 
           {lead && view.phase === "ready" && (
-            <div className="mt-4 space-y-4 text-sm">
-              <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+            <div className="mt-6 space-y-5 text-sm">
+              <div className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-[18px] border border-[#e0e0e0] bg-[#fafafc] p-4">
                 <Field label="Budget">
                   {formatBudget(lead.budgetMin, lead.budgetMax)}
                 </Field>
@@ -153,26 +151,26 @@ export default function ClientDetailModal({
               </div>
 
               {lead.aiSummary && (
-                <div className="rounded-lg bg-muted/60 p-3">
-                  <p className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <div className="rounded-[18px] bg-[#f5f5f7] p-4">
+                  <p className="mb-2 text-caption-apple font-semibold uppercase tracking-wide text-[#6e6e73]">
                     AI summary
                   </p>
-                  <p className="leading-relaxed text-foreground">
+                  <p className="text-body-apple leading-relaxed text-[#1d1d1f]">
                     {lead.aiSummary}
                   </p>
                 </div>
               )}
 
               {lead.suggestedFollowUp && (
-                <div className="rounded-lg border border-border bg-white p-3">
-                  <div className="mb-1 flex items-center justify-between">
-                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <div className="rounded-[18px] border border-[#e0e0e0] bg-white p-4">
+                  <div className="mb-2 flex items-center justify-between">
+                    <p className="text-caption-apple font-semibold uppercase tracking-wide text-[#6e6e73]">
                       Suggested follow-up
                     </p>
-                    <Button
-                      variant="ghost"
-                      size="xs"
+                    <button
+                      type="button"
                       onClick={() => void copyFollowUp()}
+                      className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-caption-apple font-medium text-[#0066cc] transition hover:bg-[#0066cc]/5 active:scale-95"
                     >
                       {copied ? (
                         <Check className="size-3" />
@@ -180,9 +178,9 @@ export default function ClientDetailModal({
                         <Copy className="size-3" />
                       )}
                       {copied ? "Copied" : "Copy"}
-                    </Button>
+                    </button>
                   </div>
-                  <p className="leading-relaxed text-foreground">
+                  <p className="text-body-apple leading-relaxed text-[#1d1d1f]">
                     {lead.suggestedFollowUp}
                   </p>
                 </div>
@@ -192,19 +190,19 @@ export default function ClientDetailModal({
                 <button
                   type="button"
                   onClick={() => setShowTranscript((s) => !s)}
-                  className="flex items-center gap-1 text-xs font-medium text-foreground hover:underline"
+                  className="inline-flex items-center gap-1 text-caption-apple font-semibold text-[#0066cc] transition hover:underline"
                 >
                   <ChevronDown className="size-3" />
                   {showTranscript ? "Hide" : "Show"} transcript
                 </button>
                 {showTranscript && (
-                  <div className="mt-2 max-h-40 space-y-1.5 overflow-y-auto rounded-lg bg-muted/40 p-2 text-xs">
+                  <div className="mt-3 max-h-48 space-y-2 overflow-y-auto rounded-[18px] bg-[#f5f5f7] p-4 text-caption-apple">
                     {lead.transcript.map((t, i) => (
                       <p key={i}>
-                        <span className="font-medium text-foreground">
+                        <span className="font-semibold text-[#1d1d1f]">
                           {t.role === "user" ? "Lead" : "AI"}:
                         </span>{" "}
-                        <span className="text-muted-foreground">{t.content}</span>
+                        <span className="text-[#6e6e73]">{t.content}</span>
                       </p>
                     ))}
                   </div>
@@ -227,10 +225,10 @@ function Field({
 }) {
   return (
     <div>
-      <p className="text-xs uppercase tracking-wide text-muted-foreground">
+      <p className="text-caption-apple uppercase tracking-wide text-[#6e6e73]">
         {label}
       </p>
-      <p className="font-medium text-foreground">{children}</p>
+      <p className="mt-0.5 text-body-apple font-semibold text-[#1d1d1f]">{children}</p>
     </div>
   );
 }
@@ -252,7 +250,7 @@ function QualStatusBadge({
 }) {
   if (status === "qualified") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">
+      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
         ✓ Qualified
       </span>
     );
@@ -260,7 +258,7 @@ function QualStatusBadge({
   if (status === "disqualified") {
     return (
       <span
-        className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700"
+        className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700"
         title={reason ?? "Disqualified"}
       >
         ✕ Bin{reason ? ` — ${reason}` : ""}
@@ -268,7 +266,7 @@ function QualStatusBadge({
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
+    <span className="inline-flex items-center gap-1 rounded-full bg-[#f5f5f7] px-2.5 py-1 text-xs font-semibold text-[#1d1d1f]">
       New
     </span>
   );

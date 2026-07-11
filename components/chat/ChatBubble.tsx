@@ -79,22 +79,18 @@ export default function ChatBubble({
   return (
     <div className={`flex px-1.5 ${isUser ? "justify-end" : "justify-start"}`}>
       <div
-        className={`relative max-w-[80%] rounded-2xl px-3 py-2 text-sm leading-relaxed shadow-sm ${
+        className={`relative max-w-[80%] rounded-[18px] px-3.5 py-2.5 text-[15px] leading-relaxed ${
           isUser
-            ? "bg-wa-bubble-out text-zinc-900 rounded-br-md"
-            : "bg-wa-bubble-in text-zinc-900 rounded-bl-md"
+            ? "rounded-br-[5px] bg-[#0066cc] text-white"
+            : "rounded-bl-[5px] bg-white text-[#1d1d1f] shadow-sm"
         }`}
       >
-        <div className="break-words pr-12">
+        <div className="break-words pr-10">
           <FormattedText text={content} />
         </div>
-        <div className="absolute bottom-1 right-2 flex items-center gap-1 text-[10px] leading-none text-zinc-500">
+        <div className="absolute bottom-1 right-2 flex items-center gap-1 text-[10px] leading-none opacity-60">
           <span>{time}</span>
-          {isUser ? (
-            <CheckCheck className="size-3 text-sky-500" />
-          ) : (
-            <CheckCheck className="size-3 text-sky-500" />
-          )}
+          <CheckCheck className="size-3" />
         </div>
       </div>
     </div>

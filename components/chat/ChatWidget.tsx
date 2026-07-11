@@ -187,15 +187,15 @@ export default function ChatWidget({
   }, [agency.slug, disabled, input, leadId, messages, sessionId, typing]);
 
   return (
-    <div className="mx-auto w-full max-w-md overflow-hidden rounded-2xl border border-border bg-white shadow-lg">
-      <header className="flex items-center gap-3 bg-wa-green px-4 py-3 text-white">
-        <div className="flex size-9 items-center justify-center rounded-full bg-white/20 text-sm font-bold">
+    <div className="mx-auto w-full max-w-md overflow-hidden rounded-[18px] border border-[#e0e0e0] bg-white product-shadow">
+      <header className="flex items-center gap-3 bg-[#1d1d1f] px-4 py-3 text-white">
+        <div className="flex size-9 items-center justify-center rounded-full bg-white/15 text-sm font-bold">
           {agency.agencyName.slice(0, 1)}
         </div>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{agency.agencyName}</p>
           <p className="flex items-center gap-1.5 text-xs text-white/80">
-            <span className="size-1.5 animate-pulse rounded-full bg-wa-teal" />
+            <span className="size-1.5 animate-pulse rounded-full bg-[#25D366]" />
             AI Agent · Online
           </p>
         </div>
@@ -203,7 +203,7 @@ export default function ChatWidget({
 
       <div
         ref={scrollRef}
-        className="h-[440px] space-y-2.5 overflow-y-auto bg-wa-bg px-2 py-3"
+        className="h-[440px] space-y-2.5 overflow-y-auto bg-[#f5f5f7] px-2 py-3"
       >
         {messages.map((m, i) => (
           <div key={i} className="space-y-2.5">
@@ -226,9 +226,9 @@ export default function ChatWidget({
         )}
       </div>
 
-      <div className="border-t border-border bg-white px-2 py-2">
+      <div className="border-t border-[#e0e0e0] bg-white px-3 py-3">
         {disabled ? (
-          <div className="flex items-center justify-center rounded-full bg-muted px-3 py-2 text-sm text-muted-foreground">
+          <div className="flex items-center justify-center rounded-full bg-[#f5f5f7] px-3 py-2.5 text-sm text-[#6e6e73]">
             Demo session limit reached. A human follow-up is coming.
           </div>
         ) : (
@@ -244,13 +244,13 @@ export default function ChatWidget({
               onChange={(e) => setInput(e.target.value)}
               placeholder="Type a message…"
               aria-label="Message"
-              className="h-10 flex-1 rounded-full border border-input bg-white px-4 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="h-11 flex-1 rounded-full border border-[#e0e0e0] bg-white px-4 text-[17px] text-[#1d1d1f] outline-none transition focus:border-[#0066cc] focus:ring-2 focus:ring-[#0066cc]/20"
             />
             <button
               type="submit"
               disabled={!input.trim() || typing}
               aria-label="Send"
-              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-wa-teal text-white transition disabled:opacity-50"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#0066cc] text-white transition hover:bg-[#0071e3] active:scale-95 disabled:opacity-50"
             >
               <Send className="size-4" />
             </button>

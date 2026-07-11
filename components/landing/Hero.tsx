@@ -1,3 +1,5 @@
+import { MessageCircle } from "lucide-react";
+
 export default function Hero({
   agencyName,
   greetingHook,
@@ -6,34 +8,46 @@ export default function Hero({
   greetingHook?: string;
 }) {
   return (
-    <section className="mx-auto w-full max-w-3xl px-5 py-10 text-center sm:py-16">
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-wa-green/10 px-3 py-1 text-xs font-medium text-wa-green">
-        <span className="size-1.5 rounded-full bg-wa-teal" />
+    <section className="flex flex-col items-center bg-white px-5 pb-20 pt-16 text-center md:pt-24">
+      <span className="mb-5 inline-flex items-center gap-1.5 rounded-full border border-[#e0e0e0] bg-[#fafafc] px-3 py-1.5 text-caption-apple text-[#1d1d1f]">
+        <MessageCircle className="size-3.5 text-[#0066cc]" />
         AI WhatsApp Agent for Dubai Real Estate
       </span>
-      <h1 className="mt-5 text-3xl font-semibold leading-tight tracking-tight text-foreground sm:text-4xl md:text-5xl">
+
+      <h1 className="max-w-4xl text-hero-display text-[#1d1d1f]">
         {agencyName ? (
           <>
-            {agencyName}, this is what your WhatsApp could sound like.
+            {agencyName}, this is what your
+            <br className="hidden sm:block" /> WhatsApp could sound like.
           </>
         ) : (
           <>
-            Someone in Dubai is messaging four other agents about a listing just
-            like yours — right now.
+            Your next lead is messaging
+            <br className="hidden sm:block" /> four other agents right now.
           </>
         )}
       </h1>
-      <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
-        The first one to reply gets the viewing, even if your unit is the better
-        deal. This is what your WhatsApp could sound like instead: instant, every
-        time, in English or Arabic, day or night. Try it below — it already
-        knows your listings.
-        {greetingHook ? (
-          <span className="mt-2 block font-medium text-foreground">
-            {greetingHook}
-          </span>
-        ) : null}
+
+      <p className="mt-6 max-w-2xl text-lead text-[#6e6e73]">
+        Whoever replies first gets the viewing. Nxtvision answers in seconds —
+        in English or Arabic, day or night — so your listings stop losing to
+        slower brokers.
       </p>
+
+      {greetingHook ? (
+        <p className="mt-3 max-w-2xl text-body-apple font-medium text-[#1d1d1f]">
+          {greetingHook}
+        </p>
+      ) : null}
+
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+        <a href="#chat" className="btn-pill-primary">
+          Try the demo
+        </a>
+        <a href="#how-it-works" className="btn-pill-secondary">
+          See how it works
+        </a>
+      </div>
     </section>
   );
 }

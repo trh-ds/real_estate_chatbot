@@ -103,17 +103,20 @@ export default function CalendarView({
         backgroundColor: bg,
         borderColor: bg,
         color: "white",
-        borderRadius: "6px",
+        borderRadius: "8px",
       },
     };
   }
 
   return (
-    <section>
-      <div className="mb-3 h-6 text-sm text-muted-foreground">
-        {loading ? "Loading calendar…" : `${events.length} viewings scheduled`}
+    <section className="rounded-[18px] border border-[#e0e0e0] bg-white p-5">
+      <div className="mb-4 flex items-center justify-between">
+        <h3 className="text-body-strong text-[#1d1d1f]">Calendar</h3>
+        <span className="text-caption-apple text-[#6e6e73]">
+          {loading ? "Loading…" : `${events.length} viewings scheduled`}
+        </span>
       </div>
-      <div className="min-h-[520px] rounded-xl border border-border bg-white p-2 shadow-sm">
+      <div className="min-h-[520px] rounded-[18px] bg-white">
         <BigCalendar
           localizer={localizer}
           events={events}

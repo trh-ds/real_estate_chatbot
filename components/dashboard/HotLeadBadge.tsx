@@ -1,13 +1,10 @@
-import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
-
 import { Flame, Thermometer, Snowflake } from "lucide-react";
 
 type Urgency = "cold" | "warm" | "hot";
 
 const styles: Record<Urgency, { label: string; cls: string; Icon: typeof Flame }> = {
   hot: {
-    label: "Hot lead",
+    label: "Hot",
     cls: "bg-red-100 text-red-800 border-red-300",
     Icon: Flame,
   },
@@ -18,7 +15,7 @@ const styles: Record<Urgency, { label: string; cls: string; Icon: typeof Flame }
   },
   cold: {
     label: "Cold",
-    cls: "bg-zinc-100 text-zinc-700 border-zinc-300",
+    cls: "bg-[#f5f5f7] text-[#6e6e73] border-[#e0e0e0]",
     Icon: Snowflake,
   },
 };
@@ -27,9 +24,11 @@ export default function HotLeadBadge({ urgency }: { urgency: Urgency }) {
   const s = styles[urgency] ?? styles.cold;
   const Icon = s.Icon;
   return (
-    <Badge variant="outline" className={cn("gap-1 border", s.cls)}>
+    <span
+      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold ${s.cls}`}
+    >
       <Icon className="size-3" />
       {s.label}
-    </Badge>
+    </span>
   );
 }

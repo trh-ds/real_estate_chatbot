@@ -52,7 +52,7 @@ export default function StatsBar({ defaultAgency }: { defaultAgency?: string }) 
           ).length,
         });
       } catch {
-        // ignore — dashboard still renders
+        // ignore
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -63,7 +63,7 @@ export default function StatsBar({ defaultAgency }: { defaultAgency?: string }) 
   }, [defaultAgency]);
 
   return (
-    <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
       <Card label="Conversations" value={stats.conversations} loading={loading} />
       <Card label="Qualified" value={stats.qualified} loading={loading} />
       <Card label="Hot this week" value={stats.hotThisWeek} loading={loading} icon={<HotLeadBadge urgency="hot" />} />
@@ -84,20 +84,14 @@ function Card({
   icon?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-white p-4 shadow-sm">
-      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+    <div className="rounded-[18px] border border-[#e0e0e0] bg-white p-5">
+      <p className="text-caption-apple font-medium uppercase tracking-wide text-[#6e6e73]">
         {label}
       </p>
-      <div className="mt-1 flex items-center gap-2">
-        {icon ? (
-          <span className="text-lg font-semibold text-foreground">
-            {loading ? "…" : value}
-          </span>
-        ) : (
-          <span className="text-2xl font-semibold text-foreground">
-            {loading ? "…" : value}
-          </span>
-        )}
+      <div className="mt-2 flex items-center gap-2">
+        <span className="text-display-md text-[#1d1d1f]">
+          {loading ? "…" : value}
+        </span>
         {icon}
       </div>
     </div>
