@@ -1,0 +1,44 @@
+[
+  {
+    "slug": "marina-elite-realty",
+    "agencyName": "Marina Elite Realty",
+    "contactName": "Ahmed Al Mansoori",
+    "greetingHook": "Hi! Ask me about your Marina Heights listing or anything in Dubai Marina.",
+    "listingIds": ["LST-001", "LST-002", "LST-003", "LST-004", "LST-005"]
+  },
+  {
+    "slug": "downtown-vision-brokers",
+    "agencyName": "Downtown Vision Brokers",
+    "contactName": "Fatima Hassan",
+    "greetingHook": "Hello! Curious about your Downtown Dubai listings? Ask away.",
+    "listingIds": ["LST-006", "LST-007", "LST-008", "LST-009", "LST-010"]
+  },
+  {
+    "slug": "hills-homes-dubai",
+    "agencyName": "Hills Homes Dubai",
+    "contactName": "Omar Khalid",
+    "greetingHook": "Hi there! Ask me about your Dubai Hills Estate properties.",
+    "listingIds": ["LST-011", "LST-012", "LST-013", "LST-014", "LST-015"]
+  },
+  {
+    "slug": "bayline-properties",
+    "agencyName": "Bayline Properties",
+    "contactName": "Sara Ibrahim",
+    "greetingHook": "Welcome! Ask me about your Business Bay listings.",
+    "listingIds": ["LST-016", "LST-017", "LST-018", "LST-019", "LST-020"]
+  },
+  {
+    "slug": "jlt-living-realty",
+    "agencyName": "JLT Living Realty",
+    "contactName": "Khalid Nasser",
+    "greetingHook": "Hi! Ask me about your JLT apartments and offices.",
+    "listingIds": ["LST-021", "LST-022", "LST-023", "LST-024", "LST-025"]
+  },
+  {
+    "slug": "jvc-nest-realty",
+    "agencyName": "JVC Nest Realty",
+    "contactName": "Layla Murad",
+    "greetingHook": "Hello! Ask me about your Jumeirah Village Circle homes.",
+    "listingIds": ["LST-026", "LST-027", "LST-028", "LST-029", "LST-030"]
+  }
+]
