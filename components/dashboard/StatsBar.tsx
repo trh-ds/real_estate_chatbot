@@ -10,6 +10,7 @@ interface Lead {
   name: string | null;
   phone: string | null;
   urgency: "cold" | "warm" | "hot";
+  status: "new" | "qualified" | "disqualified";
   createdAt: string;
 }
 
@@ -25,7 +26,8 @@ function isThisWeek(iso: string): boolean {
 export default function StatsBar({ defaultAgency }: { defaultAgency?: string }) {
   const [stats, setStats] = useState({
     conversations: 0,
-    leads: 0,
+    qualified: 0,
+    disqualified: 0,
     hotThisWeek: 0,
   });
   const [loading, setLoading] = useState(true);
@@ -43,9 +45,10 @@ export default function StatsBar({ defaultAgency }: { defaultAgency?: string }) 
         if (cancelled) return;
         setStats({
           conversations: data.length,
-          leads: data.length,
+          qualified: data.filter((l) => l.status === "qualified").length,
+          disqualified: data.filter((l) => l.status === "disqualified").length,
           hotThisWeek: data.filter(
-            (l) => l.urgency === "hot" && isThisWeek(l.createdAt)
+            (l) => l.status === "qualified" && l.urgency === "hot" && isThisWeek(l.createdAt),
           ).length,
         });
       } catch {
@@ -60,23 +63,11 @@ export default function StatsBar({ defaultAgency }: { defaultAgency?: string }) 
   }, [defaultAgency]);
 
   return (
-    <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+    <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       <Card label="Conversations" value={stats.conversations} loading={loading} />
-      <Card label="Leads captured" value={stats.leads} loading={loading} />
-      <div className="rounded-xl border border-border bg-white p-4 shadow-sm">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-          Hot leads this week
-        </p>
-        <div className="mt-2 flex items-center gap-2">
-          {loading ? (
-            <span className="text-sm text-muted-foreground">…</span>
-          ) : stats.hotThisWeek > 0 ? (
-            <HotLeadBadge urgency="hot" />
-          ) : (
-            <span className="text-sm text-muted-foreground">None yet</span>
-          )}
-        </div>
-      </div>
+      <Card label="Qualified" value={stats.qualified} loading={loading} />
+      <Card label="Hot this week" value={stats.hotThisWeek} loading={loading} icon={<HotLeadBadge urgency="hot" />} />
+      <Card label="Disqualified" value={stats.disqualified} loading={loading} />
     </section>
   );
 }
@@ -85,19 +76,30 @@ function Card({
   label,
   value,
   loading,
+  icon,
 }: {
   label: string;
   value: number;
   loading: boolean;
+  icon?: React.ReactNode;
 }) {
   return (
     <div className="rounded-xl border border-border bg-white p-4 shadow-sm">
       <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
         {label}
       </p>
-      <p className="mt-1 text-2xl font-semibold text-foreground">
-        {loading ? "…" : value}
-      </p>
+      <div className="mt-1 flex items-center gap-2">
+        {icon ? (
+          <span className="text-lg font-semibold text-foreground">
+            {loading ? "…" : value}
+          </span>
+        ) : (
+          <span className="text-2xl font-semibold text-foreground">
+            {loading ? "…" : value}
+          </span>
+        )}
+        {icon}
+      </div>
     </div>
   );
 }

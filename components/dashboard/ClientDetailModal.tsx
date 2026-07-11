@@ -35,6 +35,8 @@ interface Lead {
   aiSummary: string | null;
   suggestedFollowUp: string | null;
   transcript: TranscriptEntry[];
+  status: "new" | "qualified" | "disqualified";
+  disqualifyReason: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -118,7 +120,12 @@ export default function ClientDetailModal({
                 <p className="text-sm text-muted-foreground">{lead.phone}</p>
               )}
             </div>
-            {lead && <HotLeadBadge urgency={lead.urgency} />}
+            {lead && (
+              <div className="flex flex-col items-end gap-1">
+                <HotLeadBadge urgency={lead.urgency} />
+                <QualStatusBadge status={lead.status} reason={lead.disqualifyReason} />
+              </div>
+            )}
           </div>
 
           {view.phase === "loading" && (
@@ -234,4 +241,35 @@ function formatBudget(min: number | null, max: number | null): string {
     return `AED ${min.toLocaleString("en-AE")} – ${max.toLocaleString("en-AE")}`;
   const v = (min ?? max) as number;
   return `AED ${v.toLocaleString("en-AE")}${max == null ? "+" : ""}`;
+}
+
+function QualStatusBadge({
+  status,
+  reason,
+}: {
+  status: "new" | "qualified" | "disqualified";
+  reason: string | null;
+}) {
+  if (status === "qualified") {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">
+        ✓ Qualified
+      </span>
+    );
+  }
+  if (status === "disqualified") {
+    return (
+      <span
+        className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700"
+        title={reason ?? "Disqualified"}
+      >
+        ✕ Bin{reason ? ` — ${reason}` : ""}
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
+      New
+    </span>
+  );
 }

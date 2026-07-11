@@ -1,21 +1,19 @@
-import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { verifySession } from "@/lib/auth";
-import { getLead, initStore } from "@/lib/db";
+import { NextResponse } from "next/server";
+import { serverSupabase, getSessionUser } from "@/lib/supabase-server";
+import { getLead } from "@/lib/db";
 
 export async function GET(
-  req: NextRequest,
+  _req: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
-  const cookieStore = await cookies();
-  const cookie = cookieStore.get("nxtvision_session");
-  const session = cookie?.value ? await verifySession(cookie.value) : null;
-  if (!session) {
+  const user = await getSessionUser();
+  if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  await initStore();
   const { id } = await params;
-  const lead = await getLead(id);
+  const sb = await serverSupabase();
+  // RLS guarantees brokers only see their own agency's leads.
+  const lead = await getLead(sb, id);
   if (!lead) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }

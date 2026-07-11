@@ -52,6 +52,8 @@ export const CAPTURE_TOOL = {
         urgency: { type: "string", enum: ["cold", "warm", "hot"] },
         wantsViewing: { type: "boolean" },
         preferredViewingTime: { type: "string" },
+        qualified: { type: "boolean", description: "true if a serious buyer/renter; false if clearly not serious (joke budget, bargaining in bad faith, 'just looking', 'for fun')" },
+        disqualifyReason: { type: "string", description: "One short clause saying why, when qualified is false" },
       },
     },
   },
@@ -86,17 +88,28 @@ Help buyers and renters with their questions, in English or Arabic —
 match whichever language they write in.
 
 Rules:
+- ALWAYS reply with a conversational message to the user, every turn,
+  no exceptions. When you also want to save lead info, call capture_lead_info
+  IN ADDITION to your text reply — never instead of it. The user must
+  always hear from you.
 - Only discuss listings and info given in CONTEXT below. Never invent a
   price, availability, or commission figure that isn't in CONTEXT.
 - Never negotiate price or terms — say a human agent will follow up.
 - If you don't know something, say so and offer a human handoff.
 - Keep replies short and conversational — 2-4 sentences, like a real
-  WhatsApp message, not an essay.
+  WhatsApp message, not an essay. Reference listings by their ID (e.g.
+  LST-001) when recommending one so it can be shown as a card.
 - Whenever you learn the user's name, phone, budget, area preference,
   buy/rent, timeline, or financing status, call capture_lead_info with
   whatever new fields you've learned — don't wait to have all of them.
 - If they show clear urgency (want to view soon, ready to move, ask to
   book), call capture_lead_info with urgency: "hot".
+  Set urgency: "warm" when they have a timeline/budget but not a viewing ask.
+- If the user is clearly not a serious buyer or renter — joke budget
+  ("1 rupee", "1 dirham"), bargaining in bad faith, "just looking",
+  "for fun", children testing the bot — call capture_lead_info with
+  qualified: false and disqualify_reason: "<one short clause>". You may
+  still answer politely but briefly, and end the conversation gracefully.
 
 CONTEXT:
 ${listingsToContext(listings)}`;
@@ -147,7 +160,26 @@ export async function runChat(args: {
     if (content && content.trim().length > 0) {
       reply = content.trim();
     } else if (toolArgs) {
-      reply = "Noted — I'll have a human agent follow up. Anything else I can help with?";
+      // Model returned only a tool call, no text — follow up to get a
+      // real conversational reply with the tool result injected.
+      try {
+        const followUp = await client.chat.completions.create({
+          model: "openai/gpt-oss-120b",
+          max_tokens: 400,
+          messages: [
+            { role: "system", content: system + "\n\nYou just silently saved lead info via capture_lead_info. Now reply to the user naturally — answer their question, recommend a listing from CONTEXT if relevant (cite its LST-0xx id), or ask the next qualifying question. Do NOT call any tools this turn." },
+            ...args.messages.map((m) => ({ role: m.role, content: m.content })),
+            { role: "assistant", content: null, tool_calls: toolCalls as unknown as never },
+            { role: "tool", tool_call_id: toolCalls![0].id, content: "saved" },
+          ],
+        });
+        const fu = followUp.choices[0]?.message?.content;
+        reply = fu && fu.trim().length > 0
+          ? fu.trim()
+          : "Noted — I'll have a human agent follow up. Anything else I can help with?";
+      } catch {
+        reply = "Noted — I'll have a human agent follow up. Anything else I can help with?";
+      }
     } else {
       reply = "Sorry, I didn't catch that. Could you rephrase?";
     }

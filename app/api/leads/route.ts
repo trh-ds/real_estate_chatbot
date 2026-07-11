@@ -1,25 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { verifySession } from "@/lib/auth";
-import { listLeads, initStore } from "@/lib/db";
+import { serverSupabase, getSessionUser } from "@/lib/supabase-server";
+import { listLeads } from "@/lib/db";
 
 export async function GET(req: NextRequest): Promise<Response> {
-  const cookieStore = await cookies();
-  const cookie = cookieStore.get("nxtvision_session");
-  const session = cookie?.value ? await verifySession(cookie.value) : null;
-  if (!session) {
+  const user = await getSessionUser();
+  if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  await initStore();
-  const agency = req.nextUrl.searchParams.get("agency") ?? undefined;
-  const leads = await listLeads(agency);
+  const sb = await serverSupabase();
+  // Brokers are auto-scoped to their agency by RLS; admins pass an explicit
+  // ?agency= to filter, or omit it to see everything.
+  const agency = user.role === "broker" ? user.agencySlug ?? undefined : req.nextUrl.searchParams.get("agency") ?? undefined;
+  const statusParam = req.nextUrl.searchParams.get("status");
+  const status =
+    statusParam === "qualified" || statusParam === "new" || statusParam === "disqualified" || statusParam === "all"
+      ? (statusParam as "qualified" | "new" | "disqualified" | "all")
+      : "all";
+  // Dashboard hides disqualified leads by default; "all" still includes them.
+  const effectiveStatus = status === "all" ? "all" : status;
+  const leads = await listLeads(sb, { agency, status: effectiveStatus });
   return NextResponse.json(leads);
 }
 
 export async function POST(): Promise<Response> {
-  return NextResponse.json({ error: "Method not allowed" }, { status: 405 });
-}
-
-export async function PUT(): Promise<Response> {
   return NextResponse.json({ error: "Method not allowed" }, { status: 405 });
 }
